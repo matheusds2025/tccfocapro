@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocaPro - Gerenciador de Estudos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#22C55E',
+                        dark: '#1E293B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edfd 100%);
+            min-height: 100vh;
+        }
+        
+        .focus-bg {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .timer-circle {
+            width: 280px;
+            height: 280px;
+            position: relative;
+        }
+        
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        .achievement-badge {
+            position: relative;
+            transition: transform 0.3s;
+        }
+        
+        .achievement-badge:hover {
+            transform: scale(1.1);
+        }
+        
+        .achievement-badge .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+        
+        .achievement-badge:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .session-timeline {
+            position: relative;
+            height: 300px;
+        }
+        
+        .session-bar {
+            position: absolute;
+            bottom: 0;
+            background-color: #4F46E5;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            width: 24px;
+        }
+        
+        .session-bar:hover {
+            background-color: #6366F1;
+        }
+        
+        .session-bar.break {
+            background-color: #22C55E;
+        }
+        
+        .session-bar.break:hover {
+            background-color: #4ADE80;
+        }
+        
+        /* Animação para o modo foco */
+        .focus-mode-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .focus-mode-bg.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Configurações personalizadas */
+        .settings-panel {
+            transform: translateX(100%);
+            transition: transform 0.4s ease;
+        }
+        
+        .settings-panel.open {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="text-dark bg-gray-50">
+    <!-- Modo Foco -->
+    <div id="focusMode" class="focus-mode-bg">
+        <div class="text-center text-white px-6">
+            <h1 class="text-5xl font-bold mb-6">FocaPro - Modo Foco</h1>
+            <div class="timer-circle mx-auto">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="45" stroke="#ffffff20" stroke-width="4" fill="none" />
+                    <circle id="focusProgress" cx="50" cy="50" r="45" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="283" stroke-dashoffset="283" />
+                </svg>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                    <div id="focusTime" class="text-5xl font-bold tracking-wider">25:00</div>
+                    <div class="text-lg mt-2">Modo Foco Ativado</div>
+                </div>
+            </div>
+            <div class="mt-10 flex justify-center gap-4">
+                <button id="pauseFocus" class="bg-white text-primary font-bold py-2 px-6 rounded-full hover:bg-gray-100 transition">
+                    <i class="fas fa-pause mr-2"></i>Pausar
+                </button>
+                <button id="exitFocusMode" class="bg-white text-primary font-bold py-2 px-6 rounded-full hover:bg-gray-100 transition">
+                    <i class="fas fa-times mr-2"></i>Sair
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Painel de configurações -->
+    <div id="settingsPanel" class="settings-panel fixed top-0 right-0 w-full max-w-md h-full bg-white z-30 overflow-y-auto shadow-xl">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold">Configurações</h2>
+                <button id="closeSettings" class="text-gray-500 hover:text-primary">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold mb-4">Configurações do Timer</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm mb-2">Duração do Estudo (minutos)</label>
+                        <input id="studyDuration" type="number" min="1" max="120" value="25" class="w-full p-3 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">Duração da Pausa (minutos)</label>
+                        <input id="breakDuration" type="number" min="1" max="30" value="5" class="w-full p-3 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">Total de Sessões</label>
+                        <input id="totalSessions" type="number" min="1" max="10" value="4" class="w-full p-3 border rounded-lg">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold mb-4">Configurações de Notificação</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span>Ativar notificações sonoras</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input id="soundNotification" type="checkbox" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>Ativar modo escuro</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input id="darkMode" type="checkbox" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold mb-4">Objetivos Diários</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm mb-2">Tempo de estudo diário (horas)</label>
+                        <input id="dailyGoal" type="number" min="1" max="8" value="2" step="0.5" class="w-full p-3 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">Número de matérias por dia</label>
+                        <input id="dailySubjects" type="number" min="1" max="10" value="3" class="w-full p-3 border rounded-lg">
+                    </div>
+                </div>
+            </div>
+            
+            <button id="saveSettings" class="w-full bg-primary text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-600 transition">
+                Salvar Configurações
+            </button>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Cabeçalho -->
+        <header class="flex justify-between items-center py-6">
+            <div class="flex items-center">
+                <div class="bg-primary w-12 h-12 rounded-full flex items-center justify-center text-white text-xl mr-3">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-primary">Foca<span class="text-secondary">Pro</span></h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="settingsBtn" class="text-gray-600 hover:text-primary transition">
+                    <i class="fas fa-cog text-xl"></i>
+                </button>
+                <button id="focusModeBtn" class="bg-primary text-white font-bold py-2 px-6 rounded-full hover:bg-indigo-600 transition flex items-center">
+                    <i class="fas fa-bullseye mr-2"></i> Modo Foco
+                </button>
+            </div>
+        </header>
+
+        <!-- Mensagem de introdução -->
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-4xl font-bold mb-6">Recursos projetados para seu sucesso</h2>
+            <p class="text-xl text-gray-600">Conheça as funcionalidades que tornam o FocaPro essencial para sua rotina de estudos</p>
+        </div>
+
+        <!-- Seção principal -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20">
+            <!-- Timer e estatísticas -->
+            <div class="focus-bg p-8 rounded-2xl">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="text-2xl font-bold">Sessão de Estudo</h3>
+                    <div class="bg-gray-100 text-gray-800 px-4 py-2 rounded-full font-semibold" id="sessionTypeLabel">ESTUDO</div>
+                </div>
+                
+                <div class="flex justify-center mb-8">
+                    <div class="timer-circle">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <circle cx="50" cy="50" r="45" stroke="#eef2ff" stroke-width="4" fill="none" />
+                            <circle id="progress" cx="50" cy="50" r="45" stroke="#4F46E5" stroke-width="4" fill="none" stroke-dasharray="283" stroke-dashoffset="0" />
+                        </svg>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                            <div id="time" class="text-5xl font-bold">25:00</div>
+                            <div class="text-gray-500">Tempo Restante</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center gap-4 mb-8">
+                    <button id="startBtn" class="bg-primary text-white font-bold py-3 px-8 rounded-full hover:bg-indigo-600 transition flex items-center">
+                        <i class="fas fa-play mr-2"></i> Iniciar
+                    </button>
+                    <button id="pauseBtn" class="bg-white text-primary border border-primary font-bold py-3 px-8 rounded-full hover:bg-gray-50 transition flex items-center">
+                        <i class="fas fa-pause mr-2"></i> Pausar
+                    </button>
+                    <button id="resetBtn" class="bg-gray-100 text-gray-800 font-bold py-3 px-8 rounded-full hover:bg-gray-200 transition">
+                        <i class="fas fa-redo mr-2"></i> Reiniciar
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4 mb-8 text-center">
+                    <div>
+                        <div class="text-3xl font-bold" id="pomodorosCount">0</div>
+                        <div class="text-gray-600">Pomodoros</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold" id="subjectsCount">0</div>
+                        <div class="text-gray-600">Matérias</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold" id="efficiencyValue">0%</div>
+                        <div class="text-gray-600">Eficiência</div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold">Histórico</h4>
+                        <div id="historyText" class="text-gray-600">0h de estudos hoje</div>
+                    </div>
+                    <button id="showHistory" class="text-primary flex items-center">
+                        <span>Ver histórico</span>
+                        <i class="fas fa-chevron-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Recursos -->
+            <div>
+                <div class="focus-bg p-8 rounded-2xl h-full">
+                    <h3 class="text-2xl font-bold mb-8">Recursos Essenciais</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start">
+                            <div class="bg-primary text-white p-3 rounded-full mr-4">
+                                <i class="fas fa-sliders-h"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Timer Personalizável</h4>
+                                <p class="text-gray-600">Ajuste o tempo de estudo e pausa conforme suas necessidades</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary text-white p-3 rounded-full mr-4">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Controle de Sessões</h4>
+                                <p class="text-gray-600">Acompanhe suas sessões de estudo e pausas completadas</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary text-white p-3 rounded-full mr-4">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Estatísticas Detalhadas</h4>
+                                <p class="text-gray-600">Veja relatórios semanais e mensais do seu rendimento</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary text-white p-3 rounded-full mr-4">
+                                <i class="fas fa-eye-slash"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Modo Foco</h4>
+                                <p class="text-gray-600">Interface limpa que bloqueia notificações e distrações</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary text-white p-3 rounded-full mr-4">
+                                <i class="fas fa-medal"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">Conquistas</h4>
+                                <p class="text-gray-600">Desbloqueie medalhas por metas alcançadas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sessão de estatísticas -->
+        <div class="focus-bg p-8 rounded-2xl mb-20">
+            <h3 class="text-2xl font-bold mb-8">Seu Progresso</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <div class="p-6 bg-indigo-50 rounded-xl">
+                    <h4 class="font-bold mb-4">Resumo de Hoje</h4>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span>Tempo de Estudo:</span>
+                            <span class="font-bold" id="todayTime">0h 0min</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Sessões Concluídas:</span>
+                            <span class="font-bold" id="todaySessions">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Matérias Estudadas:</span>
+                            <span class="font-bold" id="todaySubjects">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Eficiência:</span>
+                            <span class="font-bold" id="todayEfficiency">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-6 bg-indigo-50 rounded-xl">
+                    <h4 class="font-bold mb-4">Resumo Semanal</h4>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span>Tempo de Estudo:</span>
+                            <span class="font-bold" id="weekTime">0h 0min</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Sessões Concluídas:</span>
+                            <span class="font-bold" id="weekSessions">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Matérias Estudadas:</span>
+                            <span class="font-bold" id="weekSubjects">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Média de Eficiência:</span>
+                            <span class="font-bold" id="weekEfficiency">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-6 bg-indigo-50 rounded-xl flex flex-col">
+                    <h4 class="font-bold mb-4">Meta Diária</h4>
+                    <div class="flex-1 flex flex-col justify-center">
+                        <div class="relative h-4 bg-gray-200 rounded-full mb-3">
+                            <div id="goalProgress" class="absolute top-0 left-0 h-full bg-secondary rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span id="goalText">0h / 2h</span>
+                            <span id="goalPercentage">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <h4 class="font-bold mb-4">Histórico de Sessões</h4>
+            <div class="session-timeline">
+                <div id="timelineContainer" class="h-full flex items-end gap-1 justify-center"></div>
+            </div>
+        </div>
+        
+        <!-- Conquistas -->
+        <div class="focus-bg p-8 rounded-2xl">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-2xl font-bold">Suas Conquistas</h3>
+                <div>
+                    <span id="totalAchievements">0/15</span> conquistas
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6">
+                <!-- Achievement badges will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Rodapé -->
+    <footer class="py-8 text-center text-gray-600 mt-20">
+        <p>FocaPro - O gerenciador de estudos que impulsiona sua produtividade</p>
+        <p class="mt-2">© 2023 FocaPro. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // Dados e estado da aplicação
+        const state = {
+            timerRunning: false,
+            timerMode: 'study', // 'study' ou 'break'
+            timeLeft: 1500, // 25 minutos em segundos
+            totalSeconds: 1500,
+            intervals: [],
+            sessionsCompleted: 0,
+            subjectsCompleted: 0,
+            efficiency: 0,
+            todayStudyTime: 0, // em segundos
+            studyDuration: 25, // minutos
+            breakDuration: 5, // minutos
+            subjectsList: [],
+            achievements: [
+                { id: 1, name: 'Primeiro Pomodoro', earned: true },
+                { id: 2, name: 'Mestre do Foco (1h)', earned: false },
+                { id: 3, name: 'Líder de Matérias (3)', earned: false },
+                { id: 4, name: 'Foco Total (5 sessões)', earned: false },
+                { id: 5, name: 'Eficiência Excelente (90%+)', earned: false },
+                { id: 6, name: 'Maratona de Estudo (3h)', earned: false },
+                { id: 7, name: 'Consistência Semanal', earned: false },
+                { id: 8, name: 'Super Meta Diária', earned: false },
+                { id: 9, name: 'Interrupção Zero', earned: false },
+                { id: 10, name: 'Jornada de Conhecimento', earned: false }
+            ],
+            sessionHistory: [],
+            dailyGoal: 2 // horas
+        };
+        
+        // Elementos DOM
+        const elements = {
+            time: document.getElementById('time'),
+            progress: document.getElementById('progress'),
+            startBtn: document.getElementById('startBtn'),
+            pauseBtn: document.getElementById('pauseBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            pomodorosCount: document.getElementById('pomodorosCount'),
+            subjectsCount: document.getElementById('subjectsCount'),
+            efficiencyValue: document.getElementById('efficiencyValue'),
+            historyText: document.getElementById('historyText'),
+            sessionTypeLabel: document.getElementById('sessionTypeLabel'),
+            todayTime: document.getElementById('todayTime'),
+            todaySessions: document.getElementById('todaySessions'),
+            todaySubjects: document.getElementById('todaySubjects'),
+            todayEfficiency: document.getElementById('todayEfficiency'),
+            weekTime: document.getElementById('weekTime'),
+            weekSessions: document.getElementById('weekSessions'),
+            weekSubjects: document.getElementById('weekSubjects'),
+            weekEfficiency: document.getElementById('weekEfficiency'),
+            goalProgress: document.getElementById('goalProgress'),
+            goalText: document.getElementById('goalText'),
+            goalPercentage: document.getElementById('goalPercentage'),
+            timelineContainer: document.getElementById('timelineContainer'),
+            focusMode: document.getElementById('focusMode'),
+            focusTime: document.getElementById('focusTime'),
+            focusProgress: document.getElementById('focusProgress'),
+            focusModeBtn: document.getElementById('focusModeBtn'),
+            pauseFocus: document.getElementById('pauseFocus'),
+            exitFocusMode: document.getElementById('exitFocusMode'),
+            settingsPanel: document.getElementById('settingsPanel'),
+            settingsBtn: document.getElementById('settingsBtn'),
+            closeSettings: document.getElementById('closeSettings'),
+            saveSettings: document.getElementById('saveSettings'),
+            studyDuration: document.getElementById('studyDuration'),
+            breakDuration: document.getElementById('breakDuration'),
+            totalSessions: document.getElementById('totalSessions'),
+            soundNotification: document.getElementById('soundNotification'),
+            darkMode: document.getElementById('darkMode'),
+            dailyGoal: document.getElementById('dailyGoal'),
+            dailySubjects: document.getElementById('dailySubjects')
+        };
+        
+        // Inicialização
+        function init() {
+            updateTimerDisplay();
+            updateStats();
+            renderAchievements();
+            renderTimeline();
+            
+            // Carregar configurações do localStorage
+            loadSettings();
+            
+            // Atualizar informações diárias/semanais
+            updateDailyStats();
+            updateWeeklyStats();
+            
+            // Event listeners
+            setupEventListeners();
+        }
+        
+        // Atualizar display do timer
+        function updateTimerDisplay() {
+            const minutes = Math.floor(state.timeLeft / 60);
+            const seconds = state.timeLeft % 60;
+            elements.time.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Atualizar progresso
+            const radius = 45;
+            const circumference = 2 * Math.PI * radius;
+            const progress = ((state.totalSeconds - state.timeLeft) / state.totalSeconds) * circumference;
+            elements.progress.setAttribute('stroke-dasharray', circumference);
+            elements.progress.setAttribute('stroke-dashoffset', circumference - progress);
+            
+            // Configurar cores baseadas no modo
+            if (state.timerMode === 'study') {
+                elements.progress.setAttribute('stroke', '#4F46E5');
+                elements.sessionTypeLabel.textContent = 'ESTUDO';
+                elements.sessionTypeLabel.className = 'bg-indigo-100 text-indigo-800 px-4 py-2 rounded-full font-semibold';
+            } else {
+                elements.progress.setAttribute('stroke', '#22C55E');
+                elements.sessionTypeLabel.textContent = 'PAUSA';
+                elements.sessionTypeLabel.className = 'bg-green-100 text-green-800 px-4 py-2 rounded-full font-semibold';
+            }
+        }
+        
+        // Iniciar timer
+        function startTimer() {
+            if (!state.timerRunning) {
+                state.timerRunning = true;
+                
+                // Para o modo foco também
+                updateFocusTimer();
+                
+                const timerInterval = setInterval(() => {
+                    state.timeLeft--;
+                    updateTimerDisplay();
+                    
+                    if (state.timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        state.timerRunning = false;
+                        timerEnded();
+                    }
+                }, 1000);
+                
+                state.intervals.push(timerInterval);
+                
+                // Atualizar botões
+                elements.startBtn.disabled = true;
+                elements.startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                elements.pauseBtn.disabled = false;
+                elements.pauseBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+        
+        // Pausar timer
+        function pauseTimer() {
+            if (state.timerRunning) {
+                state.timerRunning = false;
+                clearInterval(state.intervals.pop());
+                
+                // Atualizar botões
+                elements.startBtn.disabled = false;
+                elements.startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                elements.pauseBtn.disabled = true;
+                elements.pauseBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+        
+        // Resetar timer
+        function resetTimer() {
+            state.timerRunning = false;
+            state.intervals.forEach(interval => clearInterval(interval));
+            state.intervals = [];
+            
+            state.timeLeft = state.totalSeconds;
+            updateTimerDisplay();
+            
+            // Atualizar botões
+            elements.startBtn.disabled = false;
+            elements.startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            elements.pauseBtn.disabled = true;
+            elements.pauseBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        
+        // Quando o timer terminar
+        function timerEnded() {
+            // Notificação sonora (se habilitada)
+            if (document.getElementById('soundNotification').checked) {
+                const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-game-show-suspense-waiting-667.mp3');
+                audio.play();
+            }
+            
+            if (state.timerMode === 'study') {
+                // Sessão de estudo concluída
+                state.sessionsCompleted++;
+                state.todayStudyTime += state.totalSeconds;
+                
+                // Ajustar tempo para pausa
+                state.timerMode = 'break';
+                state.totalSeconds = state.breakDuration * 60;
+                state.timeLeft = state.totalSeconds;
+                
+                // Registrar sessão
+                const session = {
+                    type: 'study',
+                    duration: state.studyDuration,
+                    timestamp: new Date()
+                };
+                state.sessionHistory.push(session);
+            } else {
+                // Pausa concluída - voltar para estudo
+                state.timerMode = 'study';
+                state.totalSeconds = state.studyDuration * 60;
+                state.timeLeft = state.totalSeconds;
+                
+                // Registrar sessão
+                const session = {
+                    type: 'break',
+                    duration: state.breakDuration,
+                    timestamp: new Date()
+                };
+                state.sessionHistory.push(session);
+            }
+            
+            // Atualizar displays
+            updateTimerDisplay();
+            updateStats();
+            updateDailyStats();
+            renderTimeline();
+            
+            // Iniciar próximo timer
+            if (state.sessionsCompleted < state.totalSessions) {
+                startTimer();
+            }
+        }
+        
+        // Atualizar estatísticas
+        function updateStats() {
+            elements.pomodorosCount.textContent = state.sessionsCompleted;
+            elements.subjectsCount.textContent = state.subjectsCompleted;
+            
+            // Calcular eficiência baseada em fatores como concentração e completude
+            const sessionFactor = Math.min(1, state.sessionsCompleted / 4);
+            const timeFactor = Math.min(1, state.todayStudyTime / (2 * 3600)); // 2 horas
+            state.efficiency = Math.round((sessionFactor * 0.6 + timeFactor * 0.4) * 100);
+            elements.efficiencyValue.textContent = `${state.efficiency}%`;
+            
+            // Atualizar histórico
+            const hours = Math.floor(state.todayStudyTime / 3600);
+            const minutes = Math.floor((state.todayStudyTime % 3600) / 60);
+            elements.historyText.textContent = `${hours}h ${minutes}min de estudos hoje`;
+        }
+        
+        // Atualizar estatísticas diárias
+        function updateDailyStats() {
+            const hours = Math.floor(state.todayStudyTime / 3600);
+            const minutes = Math.floor((state.todayStudyTime % 3600) / 60);
+            elements.todayTime.textContent = `${hours}h ${minutes}min`;
+            elements.todaySessions.textContent = state.sessionsCompleted;
+            elements.todaySubjects.textContent = state.subjectsCompleted;
+            elements.todayEfficiency.textContent = `${state.efficiency}%`;
+            
+            // Atualizar progresso da meta
+            const goalSeconds = state.dailyGoal * 3600;
+            const progressPercent = Math.min(100, (state.todayStudyTime / goalSeconds) * 100);
+            elements.goalProgress.style.width = `${progressPercent}%`;
+            elements.goalText.textContent = `${hours}h ${minutes}min / ${state.dailyGoal}h`;
+            elements.goalPercentage.textContent = `${Math.round(progressPercent)}%`;
+        }
+        
+        // Atualizar estatísticas semanais (simuladas)
+        function updateWeeklyStats() {
+            const weeklyStudyTime = Math.floor(state.todayStudyTime * 4 + 18000); // Simulado
+            const hours = Math.floor(weeklyStudyTime / 3600);
+            const minutes = Math.floor((weeklyStudyTime % 3600) / 60);
+            elements.weekTime.textContent = `${hours}h ${minutes}min`;
+            elements.weekSessions.textContent = state.sessionsCompleted * 4; // Simulado
+            elements.weekSubjects.textContent = 12; // Simulado
+            elements.weekEfficiency.textContent = '78%'; // Simulado
+        }
+        
+        // Renderizar conquistas
+        function renderAchievements() {
+            const container = document.querySelector('.grid.grid-cols-2.sm\\:grid-cols-3.md\\:grid-cols-5.gap-6');
+            container.innerHTML = '';
+            
+            let earnedCount = 0;
+            
+            state.achievements.forEach(ach => {
+                earnedCount += ach.earned ? 1 : 0;
+                
+                const achievementEl = document.createElement('div');
+                achievementEl.className = 'achievement-badge flex flex-col items-center';
+                
+                achievementEl.innerHTML = `
+                    <div class="relative w-20 h-20 rounded-full flex items-center justify-center ${ach.earned ? 'bg-yellow-100 text-yellow-600' : 'bg-gray-200 text-gray-400'} mb-2">
+                        <i class="fas fa-medal text-3xl"></i>
+                        ${ach.earned ? '' : '<div class="absolute top-0 left-0 w-full h-full rounded-full bg-black bg-opacity-40"></div>'}
+                    </div>
+                    <div class="text-sm font-medium text-center">${ach.name}</div>
+                    ${ach.earned ? '' : '<div class="text-xs text-gray-500">Não conquistada</div>'}
+                `;
+                
+                container.appendChild(achievementEl);
+            });
+            
+            document.getElementById('totalAchievements').textContent = `${earnedCount}/10`;
+        }
+        
+        // Renderizar linha do tempo de sessões
+        function renderTimeline() {
+            elements.timelineContainer.innerHTML = '';
+            
+            // Criar 10 sessões simuladas para a linha do tempo
+            for (let i = 0; i < 10; i++) {
+                const height = Math.random() * 180 + 20; // Altura aleatória entre 20 e 200
+                const type = Math.random() > 0.7 ? 'break' : 'study'; // ~30% de pausas
+                
+                const sessionEl = document.createElement('div');
+                sessionEl.className = `session-bar ${type === 'break' ? 'break' : ''}`;
+                sessionEl.style.height = `${height}px`;
+                sessionEl.style.left = `${10 + i * 34}px`;
+                
+                sessionEl.innerHTML = `
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white font-bold text-sm">
+                        ${i + 1}
+                    </div>
+                    <div class="absolute top-0 left-0 mt-[-30px] w-full text-center text-xs font-medium">
+                        ${type === 'study' ? '📚' : '☕'}
+                    </div>
+                `;
+                
+                elements.timelineContainer.appendChild(sessionEl);
+            }
+        }
+        
+        // Atualizar timer do modo foco
+        function updateFocusTimer() {
+            const minutes = Math.floor(state.timeLeft / 60);
+            const seconds = state.timeLeft % 60;
+            elements.focusTime.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Atualizar progresso do modo foco
+            const radius = 45;
+            const circumference = 2 * Math.PI * radius;
+            const progress = ((state.totalSeconds - state.timeLeft) / state.totalSeconds) * circumference;
+            elements.focusProgress.setAttribute('stroke-dasharray', circumference);
+            elements.focusProgress.setAttribute('stroke-dashoffset', circumference - progress);
+            
+            if (state.timerMode === 'break') {
+                elements.focusProgress.setAttribute('stroke', '#22C55E');
+            }
+        }
+        
+        // Configurar listeners
+        function setupEventListeners() {
+            elements.startBtn.addEventListener('click', startTimer);
+            elements.pauseBtn.addEventListener('click', pauseTimer);
+            elements.resetBtn.addEventListener('click', resetTimer);
+            
+            elements.focusModeBtn.addEventListener('click', () => {
+                elements.focusMode.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+            
+            elements.pauseFocus.addEventListener('click', pauseTimer);
+            
+            elements.exitFocusMode.addEventListener('click', () => {
+                elements.focusMode.classList.remove('active');
+                document.body.style.overflow = '';
+                pauseTimer(); // Pausar o timer quando sair do modo foco
+            });
+            
+            elements.settingsBtn.addEventListener('click', () => {
+                elements.settingsPanel.classList.add('open');
+            });
+            
+            elements.closeSettings.addEventListener('click', () => {
+                elements.settingsPanel.classList.remove('open');
+            });
+            
+            elements.saveSettings.addEventListener('click', saveSettings);
+            
+            // Criar 3 matérias iniciais
+            for (let i = 1; i <= 3; i++) {
+                state.subjectsList.push(`Matéria ${i}`);
+            }
+        }
+        
+        // Carregar configurações do localStorage
+        function loadSettings() {
+            if (localStorage.getItem('focaproSettings')) {
+                const settings = JSON.parse(localStorage.getItem('focaproSettings'));
+                state.studyDuration = settings.studyDuration;
+                state.breakDuration = settings.breakDuration;
+                state.dailyGoal = settings.dailyGoal;
+                
+                // Atualizar formulário
+                elements.studyDuration.value = state.studyDuration;
+                elements.breakDuration.value = state.breakDuration;
+                elements.dailyGoal.value = state.dailyGoal;
+                
+                // Atualizar timer
+                state.totalSeconds = state.studyDuration * 60;
+                state.timeLeft = state.totalSeconds;
+                updateTimerDisplay();
+            }
+        }
+        
+        // Salvar configurações
+        function saveSettings() {
+            state.studyDuration = parseInt(elements.studyDuration.value);
+            state.breakDuration = parseInt(elements.breakDuration.value);
+            state.dailyGoal = parseFloat(elements.dailyGoal.value);
+            
+            const settings = {
+                studyDuration: state.studyDuration,
+                breakDuration: state.breakDuration,
+                dailyGoal: state.dailyGoal
+            };
+            
+            localStorage.setItem('focaproSettings', JSON.stringify(settings));
+            
+            // Atualizar timer
+            state.totalSeconds = state.studyDuration * 60;
+            state.timeLeft = state.totalSeconds;
+            updateTimerDisplay();
+            
+            // Fechar painel
+            elements.settingsPanel.classList.remove('open');
+            
+            // Mostrar confirmação
+            alert('Configurações salvas com sucesso!');
+        }
+        
+        // Inicializar quando carregar a página
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

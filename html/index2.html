@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocaPro | Revolucionando seus estudos em Bauru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        focaprime: '#2563EB',
+                        focasecond: '#22C55E',
+                        focagray: '#1E293B',
+                        focusand: '#FEF3C7',
+                        focusanddark: '#F59E0B'
+                    },
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply font-poppins bg-gradient-to-b from-white to-focusand/20 text-focagray;
+            }
+            
+            h1, h2, h3, h4 {
+                @apply font-bold;
+            }
+            
+            .button-primary {
+                @apply bg-focaprime hover:bg-[#1D4ED8] text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl;
+            }
+            
+            .button-secondary {
+                @apply bg-focasecond hover:bg-[#16A34A] text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105;
+            }
+            
+            .section-padding {
+                @apply py-16 px-4 md:px-8;
+            }
+            
+            .timer-circle {
+                @apply absolute w-48 h-48 md:w-64 md:h-64 rounded-full border-4 border-focaprime flex items-center justify-center font-bold text-3xl md:text-5xl;
+            }
+        }
+        
+        @layer utilities {
+            .animate-pulse-slow {
+                animation: pulse-slow 4s infinite;
+            }
+            
+            @keyframes pulse-slow {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+        }
+    </style>
+</head>
+<body class="font-poppins">
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 bg-white shadow-md">
+        <div class="container mx-auto flex justify-between items-center py-4 px-4 md:px-8">
+            <div class="flex items-center">
+                <div class="bg-focaprime p-2 rounded-lg mr-3">
+                    <i class="fas fa-stopwatch text-white text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-focagray">
+                    <span class="text-focaprime">Foca</span><span class="text-focasecond">Pro</span>
+                </h1>
+            </div>
+            
+            <nav class="hidden md:flex space-x-8">
+                <a href="#hero" class="font-semibold hover:text-focaprime transition-colors">Início</a>
+                <a href="#features" class="font-semibold hover:text-focaprime transition-colors">Recursos</a>
+                <a href="#why" class="font-semibold hover:text-focaprime transition-colors">Por que FocaPro?</a>
+                <a href="#how" class="font-semibold hover:text-focaprime transition-colors">Como funciona</a>
+                <a href="#students" class="font-semibold hover:text-focaprime transition-colors">Para Estudantes</a>
+            </nav>
+            
+            <a href="../../php/loginfoca/index.html" class="button-primary text-sm md:text-base">Experimente Grátis</a>
+            
+            <button class="md:hidden text-focagray">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero" class="min-h-[90vh] flex items-center section-padding">
+        <div class="container mx-auto flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-12 md:mb-0 animate-pulse-slow">
+                <div class="relative w-64 h-64 md:w-80 md:h-80 mx-auto">
+                    <div class="timer-circle animate-ping absolute opacity-20"></div>
+                    <div class="timer-circle">
+                        25:00
+                    </div>
+                </div>
+            </div>
+            
+            <div class="md:w-1/2 text-center md:text-left">
+                <div class="inline-block bg-yellow-100 text-focusanddark text-sm font-bold py-1 px-3 rounded-full mb-4">
+                    Lançamento: Início de 2025
+                </div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                    Transforme seus estudos com o poder do <span class="text-focaprime">foco</span>
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 text-gray-700">
+                    O método Pomodoro perfeito para estudantes da Escola LUIZ ZUIANI DR EE EJA - F e M de Bauru
+                </p>
+                <div class="flex flex-col md:flex-row gap-4 justify-center md:justify-start">
+                    <a href="../../php/loginfoca/index.html" class="button-primary">
+                        Comece Agora
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                    <a href="#how" class="button-secondary">
+                        Saiba Mais
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why FocaPro? Section -->
+    <section id="why" class="bg-gradient-to-br from-focaprime/5 to-focasecond/5 section-padding">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                    Por que escolher o <span class="text-focaprime">Foca</span><span class="text-focasecond">Pro</span>?
+                </h2>
+                <p class="text-xl max-w-2xl mx-auto text-gray-700">
+                    Ferramenta desenvolvida especialmente para a realidade dos estudantes de Bauru
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-focasecond transition-transform hover:-translate-y-2">
+                    <div class="w-14 h-14 rounded-xl bg-focasecond/10 flex items-center justify-center mb-4">
+                        <i class="fas fa-brain text-2xl text-focasecond"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Concentração Elevada</h3>
+                    <p class="text-gray-700">
+                        Melhore seu rendimento com sessões cronometradas que eliminam distrações
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-focaprime transition-transform hover:-translate-y-2">
+                    <div class="w-14 h-14 rounded-xl bg-focaprime/10 flex items-center justify-center mb-4">
+                        <i class="fas fa-clock text-2xl text-focaprime"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Gestão do Tempo</h3>
+                    <p class="text-gray-700">
+                        Otimize seu tempo de estudo de acordo com sua rotina escolar
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-[#F59E0B] transition-transform hover:-translate-y-2">
+                    <div class="w-14 h-14 rounded-xl bg-[#F59E0B]/10 flex items-center justify-center mb-4">
+                        <i class="fas fa-ban text-2xl text-[#F59E0B]"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Menos Procrastinação</h3>
+                    <p class="text-gray-700">
+                        Tarefas divididas em blocos para manter a motivação sempre alta
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-[#8B5CF6] transition-transform hover:-translate-y-2">
+                    <div class="w-14 h-14 rounded-xl bg-[#8B5CF6]/10 flex items-center justify-center mb-4">
+                        <i class="fas fa-chart-line text-2xl text-[#8B5CF6]"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Produtividade Acadêmica</h3>
+                    <p class="text-gray-700">
+                        Resultados comprovados no rendimento escolar de estudantes de Bauru
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how" class="section-padding">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                    Como o método <span class="text-focaprime">Pomodoro</span> transforma seus estudos
+                </h2>
+                <p class="text-xl max-w-2xl mx-auto text-gray-700">
+                    Técnica cientificamente comprovada para aumentar sua eficiência
+                </p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-12">
+                <div class="lg:w-1/2">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-focaprime">
+                            <div class="text-4xl font-bold text-focaprime mb-2">
+                                25
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Minutos de Foco</h3>
+                            <p class="text-gray-700">
+                                Sessão dedicada exclusivamente aos estudos sem distrações
+                            </p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-focasecond">
+                            <div class="text-4xl font-bold text-focasecond mb-2">
+                                5
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Minutos de Pausa</h3>
+                            <p class="text-gray-700">
+                                Descanse a mente para retomar com mais energia
+                            </p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-[#8B5CF6]">
+                            <div class="text-4xl font-bold text-[#8B5CF6] mb-2">
+                                4
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Ciclos</h3>
+                            <p class="text-gray-700">
+                                Após quatro pomodoros, faça uma pausa maior de 15-30 minutos
+                            </p>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-[#F59E0B]">
+                            <div class="text-4xl font-bold text-[#F59E0B] mb-2">
+                                ∞
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Rendimento</h3>
+                            <p class="text-gray-700">
+                                Potencialize seus resultados semanais de forma consistente
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2 flex justify-center">
+                    <div class="relative">
+                        <div class="bg-gradient-to-r from-focaprime to-focasecond p-1 rounded-full">
+                            <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Estudante usando FocaPro" 
+                                 class="w-full max-w-md rounded-full object-cover h-80">
+                        </div>
+                        
+                        <div class="absolute -bottom-4 -right-4 bg-white rounded-xl p-4 shadow-lg">
+                            <div class="flex items-center">
+                                <div class="bg-focasecond text-white rounded-full p-2 mr-3">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold">LUIZ ZUIANI DR EE EJA - F e M Bauru</div>
+                                    <div class="text-sm">Estudantes satisfeitos</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="bg-focagray text-white section-padding">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                    Recursos projetados para seu <span class="text-focasecond">sucesso</span>
+                </h2>
+                <p class="text-lg max-w-2xl mx-auto text-gray-300">
+                    Conheça as funcionalidades que tornam o FocaPro essencial
+                </p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <div class="lg:w-1/2 flex justify-center">
+                    <div class="relative">
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl w-full max-w-md p-8">
+                            <div class="flex justify-between items-center mb-8">
+                                <div class="font-bold text-xl">Sessão de Estudo</div>
+                                <div class="w-12 h-6 bg-focasecond rounded-full flex items-center justify-center">
+                                    <div class="w-4 h-4 bg-white rounded-full"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gradient-to-r from-focaprime to-focasecond rounded-lg text-center py-10 mb-6">
+                                <div class="text-4xl font-bold">24:36</div>
+                                <div class="text-sm">MINUTOS RESTANTES</div>
+                            </div>
+                            
+                            <div class="flex justify-between mb-6">
+                                <div class="text-center">
+                                    <div class="text-3xl font-bold">3</div>
+                                    <div class="text-sm">Pomodoros</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-3xl font-bold">9</div>
+                                    <div class="text-sm">Matérias</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-3xl font-bold">93%</div>
+                                    <div class="text-sm">Eficiência</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-3">
+                                <button class="flex-1 bg-focaprime py-2 rounded-lg text-sm font-bold">Pausar</button>
+                                <button class="flex-1 bg-white text-focagray py-2 rounded-lg text-sm font-bold">Reiniciar</button>
+                            </div>
+                        </div>
+                        
+                        <div class="absolute -top-6 -left-6 bg-white text-focagray p-4 rounded-lg shadow-lg w-32">
+                            <div class="font-bold">Histórico</div>
+                            <div class="text-sm">2h de estudos hoje</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2">
+                    <div class="space-y-8">
+                        <div class="flex">
+                            <div class="w-14 h-14 bg-focaprime/20 rounded-lg flex items-center justify-center mr-6">
+                                <i class="fas fa-sliders-h text-xl text-focaprime"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Timer Personalizável</h3>
+                                <p class="text-gray-300">
+                                    Ajuste o tempo de estudo e pausa conforme suas necessidades
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex">
+                            <div class="w-14 h-14 bg-focasecond/20 rounded-lg flex items-center justify-center mr-6">
+                                <i class="fas fa-tasks text-xl text-focasecond"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Controle de Sessões</h3>
+                                <p class="text-gray-300">
+                                    Acompanhe suas sessões de estudo e pausas completadas
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex">
+                            <div class="w-14 h-14 bg-purple-500/20 rounded-lg flex items-center justify-center mr-6">
+                                <i class="fas fa-chart-pie text-xl text-purple-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Estatísticas Detalhadas</h3>
+                                <p class="text-gray-300">
+                                    Veja relatórios semanais e mensais do seu rendimento
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex">
+                            <div class="w-14 h-14 bg-amber-500/20 rounded-lg flex items-center justify-center mr-6">
+                                <i class="fas fa-eye-slash text-xl text-amber-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Modo Foco</h3>
+                                <p class="text-gray-300">
+                                    Interface limpa que bloqueia notificações e distrações
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex">
+                            <div class="w-14 h-14 bg-pink-500/20 rounded-lg flex items-center justify-center mr-6">
+                                <i class="fas fa-trophy text-xl text-pink-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Conquistas</h3>
+                                <p class="text-gray-300">
+                                    Desbloqueie medalhas por metas alcançadas
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Students Section -->
+    <section id="students" class="section-padding">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                    <span class="text-focaprime">Feito</span> para estudantes de <span class="text-focasecond">Bauru</span>
+                </h2>
+                <p class="text-xl max-w-2xl mx-auto text-gray-700">
+                    Ferramenta adaptada para a rotina dos alunos da Escola LUIZ ZUIANI DR EE EJA - F e M
+                </p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row items-center gap-12 mb-16">
+                <div class="lg:w-1/2">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1543269865-cbf427effbad?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Estudantes em grupo" 
+                             class="rounded-2xl shadow-xl">
+                        
+                        <div class="absolute -top-6 -right-6 bg-white p-4 rounded-xl shadow-lg">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-focaprime">LUIZ ZUIANI DR EE EJA - F e M</div>
+                                <div class="text-sm">Bauru, SP</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2">
+                    <h3 class="text-2xl font-bold mb-6">Integração com sua rotina escolar</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <div class="bg-focaprime/10 text-focaprime rounded-full p-2 mr-4">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Agenda Escolar Integrada</h4>
+                                <p>Organize seu tempo de estudo de acordo com as matérias e provas</p>
+                            </div>
+                        </li>
+                        
+                        <li class="flex items-start">
+                            <div class="bg-focasecond/10 text-focasecond rounded-full p-2 mr-4">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Grupos de Estudo</h4>
+                                <p>Crie grupos com colegas do Zuiani e estude juntos remotamente</p>
+                            </div>
+                        </li>
+                        
+                        <li class="flex items-start">
+                            <div class="bg-amber-500/10 text-amber-500 rounded-full p-2 mr-4">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Desempenho Acadêmico</h4>
+                                <p>Correlacione seu tempo de estudo com as notas da escola</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-r from-focaprime to-focasecond rounded-3xl p-8 md:p-12 shadow-xl">
+                <div class="text-center text-white max-w-3xl mx-auto">
+                    <h3 class="text-2xl md:text-3xl font-bold mb-4">Experimente em seu grupo de estudos na LUIZ ZUIANI DR EE EJA - F e M!</h3>
+                    <p class="mb-8 text-lg">
+                        Compartilhe com seus colegas e multiplique os resultados
+                    </p>
+                    <a href="#cta" class="button-primary bg-white text-focaprime">
+                        Convidar Colegas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+   
+
+    <!-- Footer -->
+    <footer class="bg-focagray text-white py-12">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <div class="bg-focaprime p-2 rounded-lg mr-3">
+                            <i class="fas fa-stopwatch"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold">
+                            <span class="text-focaprime">Foca</span><span class="text-focasecond">Pro</span>
+                        </h3>
+                    </div>
+                    <p class="text-gray-400">
+                        Transformando a rotina de estudos de alunos de Bauru desde 2025
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#hero" class="text-gray-400 hover:text-white transition-colors">Início</a></li>
+                        <li><a href="#features" class="text-gray-400 hover:text-white transition-colors">Recursos</a></li>
+                        <li><a href="#why" class="text-gray-400 hover:text-white transition-colors">Por que FocaPro?</a></li>
+                        <li><a href="#how" class="text-gray-400 hover:text-white transition-colors">Como funciona</a></li>
+                        <li><a href="#students" class="text-gray-400 hover:text-white transition-colors">Para estudantes</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Contato</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-3 text-focasecond"></i>
+                            <span>contato@focapro.com.br</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone mr-3 text-focasecond"></i>
+                            <span>(14) 99999-9999</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-map-marker-alt mr-3 text-focasecond"></i>
+                            <span>Bauru, São Paulo</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Newsletter</h4>
+                    <p class="text-gray-400 mb-4">
+                        Receba novidades sobre o lançamento
+                    </p>
+                    <form class="flex">
+                        <input type="email" placeholder="Seu email" class="flex-1 px-4 py-2 rounded-l-lg focus:outline-none text-focagray">
+                        <button class="bg-focasecond px-4 rounded-r-lg">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500">
+                <p>&copy; 2025 FocaPro. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // Sticky header
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            header.classList.toggle('shadow-xl', window.scrollY > 10);
+            header.classList.toggle('bg-white/90', window.scrollY > 10);
+            header.classList.toggle('backdrop-blur-sm', window.scrollY > 10);
+        });
+    </script>
+</body>
+</html>
